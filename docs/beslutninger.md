@@ -604,7 +604,8 @@ same tag or a pre-release suffix.
 workflow (author's decision, carried from the website's own decision of
 03-08-2026).** Only the website's own announce workflow mails subscribers, and
 only when triggered separately from a deploy. Framed here from the app side: the
-release workflow's `repository_dispatch` to the website repo updates the site
+release workflow's notification to the website repo (a `workflow_dispatch` with
+`kind: respmech-release` since 29-12-2026, a `repository_dispatch` before) updates the site
 and its changelog page, nothing more — announcing is a deliberate, separate act.
 
 **11-09-2026 — Releases use GitHub's Trusted Publishing (OIDC) for PyPI, no

@@ -539,9 +539,10 @@ without pushing a tag".
 
 ## App ↔ website coupling
 
-- **A release notifies the website.** The last step of the release workflow sends
-  a `repository_dispatch` to the website repo, which bumps its version and
-  redeploys. The website no longer deploys on a push to its `main` and has no
+- **A release notifies the website.** The last step of the release workflow starts
+  the website repo's publish workflow (`workflow_dispatch` with the input
+  `kind: respmech-release`), which bumps its version and redeploys. The token
+  for it can only start workflows there (Actions: write), not push code. The website no longer deploys on a push to its `main` and has no
   daily poll (deploys there are explicit since 05-10-2026), so if this hook is
   unavailable the release reaches the site only at the next requested deploy.
   Keep the notify step non-fatal and

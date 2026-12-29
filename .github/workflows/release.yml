@@ -282,8 +282,10 @@ jobs:
       # Tell the website (emilwalsted/respmech-website) to re-publish so its
       # download button / version labels pick up this release immediately. A
       # release created by GITHUB_TOKEN does not trigger workflows elsewhere, so
-      # we ping it explicitly. Needs a PAT with contents:write on the website
-      # repo; if it is not set, this is skipped and the release is unaffected.
+      # we start the website's publish workflow explicitly (workflow_dispatch
+      # with the input kind). Needs a fine-grained PAT limited to the website
+      # repo with Actions: write and nothing else; if it is not set, this is
+      # skipped and the release is unaffected.
       - name: Notify respmech.dk to publish the new version
         env:
           WEBSITE_DISPATCH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
@@ -296,10 +298,10 @@ jobs:
             -H "Authorization: Bearer $WEBSITE_DISPATCH_TOKEN" \
             -H "Accept: application/vnd.github+json" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
-            https://api.github.com/repos/emilwalsted/respmech-website/dispatches \
-            -d '{"event_type":"respmech-release"}')
+            https://api.github.com/repos/emilwalsted/respmech-website/actions/workflows/deploy.yml/dispatches \
+            -d '{"ref":"main","inputs":{"kind":"respmech-release"}}')
           if [ "$code" = "204" ]; then
-            echo "Triggered respmech-website publish (repository_dispatch: respmech-release)."
+            echo "Triggered respmech-website publish (workflow_dispatch, kind: respmech-release)."
           else
             echo "::warning::respmech.dk publish trigger returned HTTP $code (check the WEBSITE_DISPATCH_TOKEN scope)."
           fi

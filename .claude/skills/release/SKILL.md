@@ -70,12 +70,14 @@ clean-semver, non-draft release** of this repo (it also counts any pre-releases,
 keeps working regardless of the release/pre-release flag).
 
 **Release → website hook.** The last step of `publish-release`
-("Notify respmech.dk…") sends a `repository_dispatch` (`event_type:
-respmech-release`) to the website repo, which then refreshes its version and
-redeploys, so the site updates as soon as that deploy has finished.
+("Notify respmech.dk…") starts the website repo's publish workflow
+(`workflow_dispatch` on `deploy.yml`, ref `main`, input `kind:
+respmech-release`), which then refreshes its version and redeploys, so the site
+updates as soon as that deploy has finished.
 
-- Requires the secret **`WEBSITE_DISPATCH_TOKEN`** here: a fine-grained PAT with
-  **Contents: write** on `emilwalsted/respmech-website`. If it is absent the step
+- Requires the secret **`WEBSITE_DISPATCH_TOKEN`** here: a fine-grained PAT limited to
+  `emilwalsted/respmech-website` with **Actions: write** and nothing else (since
+  29-12-2026; before that it needed Contents: write, the right to push there). If it is absent the step
   is skipped and the release/build is unaffected.
 - Without the hook, a new release reaches the site at the next explicitly
   requested website deploy: the website no longer deploys on a push to its `main`
