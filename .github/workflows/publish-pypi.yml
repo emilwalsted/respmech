@@ -73,7 +73,7 @@ jobs:
       tag: ${{ steps.resolve.outputs.tag }}
       real: ${{ steps.resolve.outputs.real }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
       - name: Resolve the tag
@@ -143,7 +143,7 @@ jobs:
       QT_QPA_PLATFORM: offscreen
       PYQTGRAPH_QT_LIB: PySide6    # never let pyqtgraph bind PyQt6 (two Qt bindings in one process crash)
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.target.outputs.sha }}
           # Full history AND tags: tools/check_changelog.py measures a
@@ -152,7 +152,7 @@ jobs:
           # reports a content-free green, and the release gate fails on
           # every release.
           fetch-depth: 0
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
       - name: Install (gui + dev extras)
@@ -224,10 +224,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.target.outputs.sha }}
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
       - name: Install (dev extras — no GUI needed for the core golden)
@@ -247,7 +247,7 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.target.outputs.sha }}
           # Full history AND tags: tools/check_changelog.py measures a
@@ -256,7 +256,7 @@ jobs:
           # reports a content-free green, and the release gate fails on
           # every release.
           fetch-depth: 0
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
       - name: Build
@@ -278,7 +278,7 @@ jobs:
           fi
       - name: twine check
         run: twine check dist/*
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
           path: dist/
@@ -297,14 +297,16 @@ jobs:
     permissions:
       id-token: write            # OIDC — the ONLY credential; no password/token anywhere
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
       - name: Publish to PyPI (Trusted Publishing)
-        # Pinned to the v1.14.2 release tag (NOT a commit SHA): this is a Docker-based
-        # action whose image is ghcr.io/pypa/gh-action-pypi-publish:<action_ref>, and pypa
-        # only publishes tag-named images — a SHA ref yields "manifest unknown".
+        # Pinned to the commit v1.14.2 points to, like every other action here. This one is
+        # Docker-based and pulls ghcr.io/pypa/gh-action-pypi-publish:<action_ref>; pypa
+        # publishes an image for the commit as well as for the tag (both checked 30-12-2026).
+        # It has to be the COMMIT: the annotated tag object's own SHA has no image and fails
+        # with "manifest unknown".
         #
         # v1.14.0 -> v1.14.2 because the action runs its OWN twine inside that image, with
         # its own pins, and v1.14.0's are twine==6.1.0 / packaging==25.0 — too old for the
@@ -315,7 +317,7 @@ jobs:
         # so it tests a different twine than the one that actually decides. v1.14.2 pins
         # twine==7.0.0 / packaging==26.2, verified against this project's own 2.4.0 wheel and
         # sdist in a venv built to those exact versions — both PASSED.
-        uses: pypa/gh-action-pypi-publish@v1.14.2
+        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
         with:
           # PEP 740 attestations (the action's default) name the run's own commit as the
           # source. On a tag push that is the tag's commit; on a manual publish of a tag it is
@@ -334,14 +336,16 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
           path: dist/
       - name: Publish to TestPyPI (Trusted Publishing)
-        # Pinned to the v1.14.2 release tag (NOT a commit SHA): this is a Docker-based
-        # action whose image is ghcr.io/pypa/gh-action-pypi-publish:<action_ref>, and pypa
-        # only publishes tag-named images — a SHA ref yields "manifest unknown".
+        # Pinned to the commit v1.14.2 points to, like every other action here. This one is
+        # Docker-based and pulls ghcr.io/pypa/gh-action-pypi-publish:<action_ref>; pypa
+        # publishes an image for the commit as well as for the tag (both checked 30-12-2026).
+        # It has to be the COMMIT: the annotated tag object's own SHA has no image and fails
+        # with "manifest unknown".
         #
         # v1.14.0 -> v1.14.2 because the action runs its OWN twine inside that image, with
         # its own pins, and v1.14.0's are twine==6.1.0 / packaging==25.0 — too old for the
@@ -352,7 +356,7 @@ jobs:
         # so it tests a different twine than the one that actually decides. v1.14.2 pins
         # twine==7.0.0 / packaging==26.2, verified against this project's own 2.4.0 wheel and
         # sdist in a venv built to those exact versions — both PASSED.
-        uses: pypa/gh-action-pypi-publish@v1.14.2
+        uses: pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33 # v1.14.2
         with:
           repository-url: https://test.pypi.org/legacy/
           skip-existing: true

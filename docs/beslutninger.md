@@ -6,6 +6,19 @@ decision <date>" — never an internal ticket reference; this repo is public).
 
 ---
 
+**30-12-2026 — GitHub Actions are pinned to commits, and only `v*` tags and `master` can publish
+to PyPI (the author's decision 30-12-2026, after a security review).** The workflows used
+actions by version tag, and a tag can be moved: whoever controls an action's repository could
+have run code of their own in the build of a release. All of them now name a full commit SHA with
+the version as a comment, a test requires it, and the repository setting that refuses unpinned
+actions is on. That includes `pypa/gh-action-pypi-publish`, which was kept on its tag since
+v2.2.2 because a SHA reference failed with "manifest unknown". The SHA that failed was presumably
+the annotated tag object's; the commit the tag points to has an image of its own (checked
+30-12-2026: the commit and the tag answer, the tag object does not). The `pypi` environment
+accepts only `v*` tags and `master`; before, a workflow edited on any branch could publish.
+`master` is allowed because a manual run from there republishes an existing tag
+(`docs/RELEASING.md`). The `testpypi` environment has no such rule: nobody installs from it.
+
 **04-11-2026 — The ECG R-peak detector keeps one polarity per channel (the author chose a
 per-channel polarity on 04-11-2026; the count guard, the QRS-band comparison and the threshold
 follow the measurements and three independent reviews on 04 and 05-11-2026).** 2.5.0 made

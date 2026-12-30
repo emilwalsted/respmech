@@ -22,8 +22,9 @@ That is the entire credential setup — PyPI will trust exactly this repo's `pub
 running in the `pypi` environment, and nothing else. (Optional: repeat on
 **test.pypi.org** with environment `testpypi` to enable the dry-run path.)
 
-Optionally, in GitHub ▸ Settings ▸ Environments, add protection rules to the `pypi`
-environment (e.g. required reviewer, or restrict to tags) for a manual gate before publish.
+The `pypi` environment (GitHub ▸ Settings ▸ Environments) accepts only `v*` tags and
+`master` (deployment branches and tags, 30-12-2026), so an edited workflow on any other branch
+cannot publish. A required reviewer can be added there for a manual gate before publish.
 
 ## Per release
 
@@ -226,8 +227,8 @@ purpose: no PEP 740 attestation is uploaded, because a run on master would attes
 tip as the source commit, not the tag's. A tag push still uploads one.
 
 This is not a re-upload: a version PyPI already has is refused by PyPI, and the rule below
-stands. If the `pypi` environment has a deployment-branch rule that allows only tags, the
-publish job stops there; allow `master` in the environment for that run.
+stands. The `pypi` environment accepts `master` next to the `v*` tags for exactly this route:
+keep it when the rule is edited, or the publish job stops there.
 
 First used for 2.5.0 (16-10-2026), whose tag-triggered gate ran out of time; see
 `docs/beslutninger.md`.
@@ -239,6 +240,14 @@ First used for 2.5.0 (16-10-2026), whose tag-triggered gate ran out of time; see
   reached PyPI is not broken, only unpublished: see the section above.)
 - **No tokens.** Trusted Publishing means there is nothing to rotate or leak. Do not add a
   `PYPI_API_TOKEN` secret or a `twine upload` step.
+- **Actions are pinned to commits,** with the version as a comment
+  (`actions/checkout@3d3c42e5… # v7.0.1`): a tag can be moved to other code, a commit cannot.
+  GitHub refuses anything else in this repository (Settings ▸ Actions ▸ General ▸ *Require
+  actions to be pinned to a full-length commit SHA*), and
+  `tests/unit/test_workflow_actions_pinned.py` says so before a push. To bump one:
+  `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha` gives the commit (not the annotated
+  tag object, whose own SHA is a different one); change the SHA and the comment on every line
+  that uses the action, and make a dry-run before a release when it is one the release uses.
 - **Zenodo DOI** — with the GitHub↔Zenodo integration enabled (Zenodo ▸ Account ▸
   GitHub), each new tagged release is archived automatically as a new version of the
   same record, and the concept DOI `10.5281/zenodo.3270825` keeps resolving to the

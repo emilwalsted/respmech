@@ -42,9 +42,9 @@ jobs:
       PYQTGRAPH_QT_LIB: PySide6    # never let pyqtgraph bind PyQt6
       PYTHONIOENCODING: utf-8      # the UI's ·, –, › survive the Windows console
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: "3.12"
           cache: pip
@@ -64,7 +64,7 @@ jobs:
           RESPMECH_THEME=dark RM_OUT="${RUNNER_TEMP}/shots/dark" \
             python "${GITHUB_WORKSPACE}/tools/capture_screens.py"
 
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: screenshots-${{ matrix.os }}
           path: ${{ runner.temp }}/shots/
