@@ -20,7 +20,7 @@ name: Publish to PyPI
 # tag out, runs the same test gate and changelog check on it, builds it and refuses unless the
 # built version equals the tag, exactly as on a tag push. Two things differ, both because the
 # run is on master: the deployment to the `pypi` environment carries refs/heads/master (the
-# environment must allow master; it has no restriction today), and no PEP 740 attestation is
+# environment allows `master` and `v*` tags, and nothing else), and no PEP 740 attestation is
 # uploaded, since it would name master's tip as the source commit instead of the tag's.
 #
 # ── One-time maintainer setup on PyPI (no secrets involved) ───────────────────────────
