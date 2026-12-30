@@ -207,7 +207,8 @@ repository secret, and revoke the token if it may have leaked.
 
 Before a real release, GitHub ▸ Actions ▸ **Publish to PyPI** ▸ *Run workflow*, with the
 **tag** field left empty, publishes the current build to **TestPyPI** (environment
-`testpypi`), never to real PyPI. Verify with:
+`testpypi`), never to real PyPI. It needs the optional publisher on test.pypi.org (above); without
+it the last step stops with `invalid-publisher`, after everything else has run. Verify with:
 
 ```bash
 pip install -i https://test.pypi.org/simple/ respmech
